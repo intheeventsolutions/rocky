@@ -43,6 +43,8 @@ a{color:#000}
 #pick{display:none;padding:2rem 2.6rem}
 #pick h1{font-family:Cap,Georgia,serif;font-weight:400;font-size:3.6rem;margin-bottom:1rem}
 #pick td{border:.2rem solid #000;text-align:center;height:6rem;font-size:2.3rem;cursor:pointer}
+#q{width:98%;height:6rem;border:.2rem solid #000;font-family:Ge,Georgia,serif;font-size:2.8rem;padding:0 1rem;background:#fff;color:#000;-webkit-border-radius:0;border-radius:0}
+#pick form{margin-bottom:1rem}
 #pick td.no{border:0;cursor:default}
 #pick p{margin:1.4rem 0;font-size:2rem}
 </style></head><body>
@@ -165,9 +167,23 @@ var ST=['NSW','VIC','QLD','WA','SA','TAS','NT','ACT'];
 function grid(L,fn,cols){var h='<table>',i,j;for(i=0;i<L.length;i+=cols){h+='<tr>';for(j=i;j<i+cols;j++)h+=j<L.length?'<td onclick="'+fn+'('+L[j][1]+')">'+esc(L[j][0])+'</td>':'<td class="no"></td>';h+='</tr>';}return h+'</table>';}
 function show(h){$('main').style.display='none';var p=$('pick');p.innerHTML=h;p.style.display='block';window.scrollTo(0,0);}
 function back(){$('pick').style.display='none';$('main').style.display='block';draw();return false;}
-function move(){var L=[],i;for(i=0;i<ST.length;i++)L.push([ST[i],i]);show('<h1>Where does '+esc(ROCKS[cur].name)+' live now?</h1>'+grid(L,'inState',2)+'<p><a href="#" onclick="return back()">Leave '+esc(ROCKS[cur].name)+' where it is</a></p><p>Screen '+window.innerWidth+' x '+window.innerHeight+', '+esc(location.protocol.replace(':',''))+(failed?', '+esc(failed):'')+'<br>'+esc(navigator.userAgent)+'</p>');return false;}
+function move(){var L=[],i;for(i=0;i<ST.length;i++)L.push([ST[i],i]);show('<h1>Where does '+esc(ROCKS[cur].name)+' live now?</h1><form action="#" onsubmit="return find()"><table><tr><td class="no" style="text-align:left"><input id="q" type="text" autocomplete="off"></td><td onclick="find()" style="width:16rem">Find</td></tr></table></form><div id="hits"><p>Type a suburb or town, or choose a state.</p>'+grid(L,'inState',4)+'</div><p><a href="#" onclick="return back()">Leave '+esc(ROCKS[cur].name)+' where it is</a></p><p>Screen '+window.innerWidth+' x '+window.innerHeight+', '+esc(location.protocol.replace(':',''))+(failed?', '+esc(failed):'')+'<br>'+esc(navigator.userAgent)+'<br>Places: GeoNames.org (CC BY 4.0)</p>');return false;}
 function inState(s){var L=[],i;for(i=0;i<TOWNS.length;i++)if(TOWNS[i][1]==ST[s])L.push([TOWNS[i][0],i]);show('<h1>'+ST[s]+'</h1>'+grid(L,'moveTo',L.length>24?4:3)+'<p><a href="#" onclick="return move()">Another state</a></p>');}
-function moveTo(k){var t=TOWNS[k];put('town:'+ROCKS[cur].id,t[0]+'|'+t[2]+'|'+t[3]);ROCKS[cur].town={n:t[0],lat:t[2],lon:t[3]};delete data[cur];back();refresh();}
+function settle(t){put('town:'+ROCKS[cur].id,t[0]+'|'+t[2]+'|'+t[3]);ROCKS[cur].town={n:t[0],lat:t[2],lon:t[3]};delete data[cur];delete kept[cur];back();refresh();}
+function moveTo(k){settle(TOWNS[k]);}
+/* Any suburb: the list is only fetched when somebody searches, and the choice stays on this Kindle. */
+var PLACES=null,found=[];
+function plain(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'');}
+function find(){
+  var q=plain($('q').value),box=$('hits');if(q.length<2){box.innerHTML='<p>Type at least two letters.</p>';return false;}
+  if(!PLACES){box.innerHTML='<p>Looking.</p>';var x=new XMLHttpRequest();x.onreadystatechange=function(){if(x.readyState!=4)return;try{PLACES=JSON.parse(x.responseText).concat(TOWNS2());}catch(e){}if(!$('hits'))return;if(PLACES)find();else $('hits').innerHTML='<p>No connection. Try again in a minute.</p>';};
+    try{x.open('GET','places.json',true);x.send();}catch(e){box.innerHTML='<p>No connection. Try again in a minute.</p>';}return false;}
+  var a=[],b=[],seen={},i,k,t,L=[];for(i=0;i<PLACES.length;i++){t=PLACES[i];k=plain(t[0]);if(seen[k+t[1]])continue;if(k.indexOf(q)===0){seen[k+t[1]]=1;(k==q?a:b).push(t);}}
+  b.sort(function(m,n){return m[0].length-n[0].length;});found=a.concat(b).slice(0,12);for(i=0;i<found.length;i++)L.push([found[i][0]+', '+ST[found[i][1]],i]);
+  box.innerHTML=L.length?grid(L,'choose',2):'<p>Nothing by that name. Try a suburb next door.</p>';try{$('q').blur();}catch(e){}return false;
+}
+function TOWNS2(){var L=[],i,j;for(i=0;i<TOWNS.length;i++)for(j=0;j<ST.length;j++)if(ST[j]==TOWNS[i][1])L.push([TOWNS[i][0],j,TOWNS[i][2],TOWNS[i][3]]);return L;}
+function choose(i){settle(found[i]);}
 (function(){
   var i,c,q=+get('cur');if(q>0&&q<ROCKS.length)cur=q;
   for(i=0;i<ROCKS.length;i++)try{c=JSON.parse(get('wx:'+ROCKS[i].id));if(c&&c.n==town(i).n&&new Date().getTime()-c.at<72*36e5)kept[i]={at:c.at,mins:Math.max(0,(new Date().getTime()-c.at)/6e4),d:c.d,n:c.n,old:true};}catch(e){}
