@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rocky</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Cap;src:url(f/cap.ttf) format("truetype")}
+@font-face{font-family:Ge;src:url(f/ge.ttf) format("truetype")}
+html{font-size:10px;background:#fff}
+*{margin:0;padding:0;-webkit-box-sizing:border-box;box-sizing:border-box}
+body{background:#fff;color:#000;font-family:Ge,Georgia,serif;font-size:2.3rem;line-height:1.25;overflow-x:hidden}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+a{color:#000}
+#pic{position:relative;overflow:hidden;width:100%;height:38rem;background:#999;border-bottom:.4rem solid #000}
+#pic img{position:absolute;left:0;bottom:0;width:100%;display:block}
+#tabs td{border-bottom:.2rem solid #000;border-left:.2rem solid #000;text-align:center;padding:.5rem .4rem .6rem;cursor:pointer;vertical-align:middle;overflow:hidden;white-space:nowrap}
+#tabs td:first-child{border-left:0}
+#tabs td.on{background:#000;color:#fff}
+#tabs b{font-family:Cap,Georgia,serif;font-weight:400;font-size:2.5rem;display:block;line-height:1.1}
+#tabs span{font-size:1.9rem}
+.w{padding:0 2.6rem}
+#hd{margin-top:.8rem}
+#hd td{vertical-align:middle}
+#hd h1{font-family:Cap,Georgia,serif;font-weight:400;font-size:4.2rem;line-height:1.05}
+#hd .t{width:19rem;text-align:right;font-family:Cap,Georgia,serif;font-size:8rem;line-height:1;white-space:nowrap}
+#wrn{border:.3rem solid #000;padding:.5rem 1rem;margin-top:.6rem;font-size:2rem}
+#hrs{margin-top:.8rem;border-top:.2rem solid #000;border-bottom:.2rem solid #000}
+#hrs td{text-align:center;padding:.5rem 0;font-size:2.1rem;line-height:1.15}
+#hrs img{width:4.4rem;height:4.4rem;display:block;margin:0 auto}
+#hrs b{font-family:Cap,Georgia,serif;font-weight:400;font-size:2.6rem;display:block}
+#tq{text-align:center;font-style:italic;font-size:2.5rem;padding:.9rem 1rem}
+#days{border-top:.2rem solid #000}
+#days td{border-bottom:.1rem solid #888;height:3.8rem;vertical-align:middle;font-size:2.4rem}
+#days .n{font-family:Cap,Georgia,serif;width:11rem}
+#days .i{width:6rem}#days .i img{width:3.6rem;height:3.6rem;display:block}
+#days .r{width:8rem;font-size:2.1rem}
+#days .lo,#days .hi{width:6rem;text-align:right}
+#days .lo{padding-right:1.4rem}
+.bar{position:relative;height:1.2rem;border:.1rem solid #000;background:#fff}
+.bar i{position:absolute;top:0;bottom:0;background:#000;display:block}
+#main{overflow:hidden}
+#ft{font-size:1.7rem;padding:.7rem 2.6rem .8rem}
+#ft td:last-child{text-align:right}
+#ft a{padding:.6rem 0}
+#pick{display:none;padding:2rem 2.6rem}
+#pick h1{font-family:Cap,Georgia,serif;font-weight:400;font-size:3.6rem;margin-bottom:1rem}
+#pick td{border:.2rem solid #000;text-align:center;height:6rem;font-size:2.3rem;cursor:pointer}
+#pick td.no{border:0;cursor:default}
+#pick p{margin:1.4rem 0;font-size:2rem}
+</style></head><body>
+<div id="main">
+<div id="pic"><img id="im" src="img/rocky_clear.png" alt=""></div>
+<table id="tabs"><tr id="tr"></tr></table>
+<div class="w"><table id="hd"><tr><td><h1 id="out">Rocky</h1><div id="mood">Fetching the weather. Rocky is waiting.</div></td><td class="t" id="tmp"></td></tr></table>
+<div id="wrn" style="display:none">Could be serious. Check the Bureau of Meteorology, not a rock.</div>
+<table id="hrs"></table><div id="tq"></div><table id="days"></table></div>
+<div id="ft"><table><tr><td id="upd"></td><td style="width:20rem"><a href="#" id="mv">Change town</a></td></tr></table></div>
+</div>
+<div id="pick"></div>
+<script>
+/* Plain ES5 on purpose: old Kindle browsers have no let, arrow functions, fetch, Promise or flexbox. */
+var ROCKS=[{"id":"rocky","name":"Rocky","town":{"n":"Sydney","lat":-33.87,"lon":151.21}},{"id":"beryl","name":"Beryl","town":{"n":"Melbourne","lat":-37.81,"lon":144.96}},{"id":"doug","name":"Doug","town":{"n":"Alice Springs","lat":-23.7,"lon":133.88}}];
+var TOWNS=[["Sydney","NSW",-33.87,151.21],["Melbourne","VIC",-37.81,144.96],["Brisbane","QLD",-27.47,153.03],["Perth","WA",-31.95,115.86],["Adelaide","SA",-34.93,138.6],["Canberra","ACT",-35.28,149.13],["Hobart","TAS",-42.88,147.33],["Darwin","NT",-12.46,130.84],["Gold Coast","QLD",-28,153.43],["Newcastle","NSW",-32.93,151.78],["Wollongong","NSW",-34.42,150.89],["Sunshine Coast","QLD",-26.65,153.07],["Geelong","VIC",-38.15,144.36],["Townsville","QLD",-19.26,146.82],["Cairns","QLD",-16.92,145.77],["Toowoomba","QLD",-27.56,151.95],["Ballarat","VIC",-37.56,143.85],["Bendigo","VIC",-36.76,144.28],["Albury","NSW",-36.08,146.92],["Launceston","TAS",-41.44,147.14],["Mackay","QLD",-21.14,149.19],["Rockhampton","QLD",-23.38,150.51],["Bunbury","WA",-33.33,115.64],["Bundaberg","QLD",-24.87,152.35],["Coffs Harbour","NSW",-30.3,153.11],["Wagga Wagga","NSW",-35.12,147.37],["Hervey Bay","QLD",-25.29,152.85],["Shepparton","VIC",-36.38,145.4],["Port Macquarie","NSW",-31.43,152.91],["Tamworth","NSW",-31.09,150.93],["Orange","NSW",-33.28,149.1],["Dubbo","NSW",-32.24,148.6],["Bathurst","NSW",-33.42,149.58],["Geraldton","WA",-28.77,114.61],["Kalgoorlie","WA",-30.75,121.47],["Warrnambool","VIC",-38.38,142.48],["Albany","WA",-35.03,117.88],["Mount Gambier","SA",-37.83,140.78],["Lismore","NSW",-28.81,153.28],["Byron Bay","NSW",-28.64,153.61],["Nowra","NSW",-34.88,150.6],["Mildura","VIC",-34.19,142.16],["Alice Springs","NT",-23.7,133.88],["Uluru (Yulara)","NT",-25.24,130.99],["Coober Pedy","SA",-29.01,134.75],["Broken Hill","NSW",-31.95,141.45],["Broome","WA",-17.96,122.24],["Karratha","WA",-20.74,116.85],["Port Hedland","WA",-20.31,118.6],["Exmouth","WA",-21.93,114.13],["Esperance","WA",-33.86,121.89],["Margaret River","WA",-33.95,115.07],["Fremantle","WA",-32.06,115.75],["Mount Isa","QLD",-20.73,139.49],["Longreach","QLD",-23.44,144.25],["Birdsville","QLD",-25.9,139.35],["Airlie Beach","QLD",-20.27,148.72],["Noosa Heads","QLD",-26.39,153.09],["Port Douglas","QLD",-16.48,145.46],["Katherine","NT",-14.47,132.26],["Tennant Creek","NT",-19.65,134.19],["Port Lincoln","SA",-34.73,135.86],["Whyalla","SA",-33.03,137.58],["Victor Harbor","SA",-35.55,138.62],["Devonport","TAS",-41.18,146.35],["Burnie","TAS",-41.05,145.91],["Strahan","TAS",-42.15,145.33],["Thredbo","NSW",-36.5,148.3],["Perisher","NSW",-36.41,148.41],["Falls Creek","VIC",-36.86,147.28],["Mount Buller","VIC",-37.15,146.45],["Mount Hotham","VIC",-36.98,147.13],["Jindabyne","NSW",-36.42,148.62],["Katoomba","NSW",-33.71,150.31],["Lorne","VIC",-38.54,143.97],["Torquay","VIC",-38.33,144.32],["Bright","VIC",-36.73,146.96],["Wilsons Promontory","VIC",-39.03,146.32],["Lord Howe Island","NSW",-31.55,159.08],["Norfolk Island","NSW",-29.04,167.95],["Armidale","NSW",-30.51,151.67],["Griffith","NSW",-34.29,146.05],["Batemans Bay","NSW",-35.71,150.17],["Merimbula","NSW",-36.89,149.91],["Gosford","NSW",-33.43,151.34],["Parramatta","NSW",-33.82,151],["Penrith","NSW",-33.75,150.69],["Ipswich","QLD",-27.61,152.76],["Mandurah","WA",-32.53,115.72],["Gladstone","QLD",-23.84,151.26],["Hamilton Island","QLD",-20.35,148.95],["Kununurra","WA",-15.77,128.74],["Nullarbor","SA",-31.45,130.9]];
+var THOUGHTS=["Be yourself. Nobody else has applied.","Every mountain began as something that refused to move.","You cannot be behind schedule if you are a rock.","Today is a good day to be somewhere. You already are.","Stand your ground. Sit on it if standing is too much.","Great things take time. So do small things. So does nothing.","Believe in yourself. A rock believes in nothing and is doing very well.","Follow your heart. If you do not have one, stay where you are.","Do one thing every day. Lying there counts.","The early bird gets the worm. The rock gets left alone.","Never give up. Never start, either. See how that goes.","You are stronger than you think. A rock is stronger and does not think at all.","Dance like nobody is watching. Then stop. Good.","Rome was not built in a day, but the rocks were ready.","When life gives you lemons, remain a rock.","Aim for the moon. It is also a rock, so you will have company.","Be the change you wish to see. Allow four million years.","There is no I in rock. There is one in patience.","Take life one ice age at a time.","A journey of a thousand miles begins with somebody else picking you up.","Do not sweat the small stuff. Do not sweat at all, if you can manage it.","Good things come to those who wait. Nothing also comes to them. Enjoy both.","If at first you do not succeed, lie down.","You have survived every one of your bad days. So has gravel.","Let go of what you cannot control. Then let go of the rest.","Your only limit is you, and also the ground.","Pressure makes diamonds. It mostly makes other rocks.","Live every day as though it were a Tuesday.","Keep your chin up. If you have no chin, you are free to go.","Work hard, stay humble, be granite.","A rolling stone gathers no moss. A still one gathers plenty. Consider moss.","Success is not a destination. It is a sort of lump.","Listen more than you speak. You are now most of the way to being a rock.","Nobody has ever asked a rock to join a video call.","Wake up with determination. Go to bed with sediment.","Let nothing get under your skin. Try being the same all the way through.","Think outside the box. Then get back in the box. It has straw.","You miss every shot you do not take. You also stay very calm.","Today, forgive somebody. Tomorrow, forget who they were. By Friday, be a rock.","The best view comes after the hardest climb. Somebody could also carry you.","Inhale. Exhale. Or do neither, like some of us.","Rise and shine. If you are matte, just rise.","Reach out to an old friend. They will not have moved, if they are a rock.","Do not compare yourself to others. They are all larger or smaller and it does not matter.","Every day is a gift. This one came in a box with air holes.","Confidence is silent. So are rocks. Draw your own conclusions.","Go with the flow, or let the flow go round you. It will.","Life is short. Geologically, you may have missed it.","Be bold. Be brave. Be roughly oval.","A calm sea never made a skilled sailor, but it never upset a pebble either.","Remember to drink water. The rock is not going to remind you again.","Dreams do not work unless you do. Rocks do not work either. Interesting.","You are not lost. You are simply where you were put.","If you want to go fast, go alone. If you want to go far, be thrown.","Set yourself goals. Look at them. Look away.","Nothing is impossible. A rock does nothing daily and makes it look easy.","It is never too late to become a landmark.","Make today so good that yesterday gets worn down to sand.","Hold on to the people who hold on to you. Choose ones with large pockets.","Fortune favours the bold and rains on everyone else. It also rains on the bold.","Speak softly and be a large rock.","What does not kill you makes you stronger. Being a rock is quicker.","Take the scenic route. Better still, be the scenery.","Your potential is unlimited. Your actual is fine too.","Some days you are the hammer. Some days you are the rock. Be the rock.","Do not look back. You have no neck.","A smile costs nothing. Neither does this face.","Seize the day. Put it down again when you are finished.","You do not have to be the biggest rock in the garden. Somebody has to be edging.","There are plenty of fish in the sea, and far more rocks. The odds favour rocks.","One day you will look back on this and it will be a cliff.","Every expert was once a beginner. Every beginner was once lava.","Be like water, they say. Water has never sat still in its life.","Trust the process. The process is erosion.","Let your light shine. If it is dark in there, let that shine.","Do what you love and you will never work a day. Do nothing and the same applies.","Stay hungry. Stay foolish. Stay on the shelf.","Small steps are still steps. No steps are also, in a way, consistent.","You cannot please everyone. A rock pleases almost everyone. Look into it.","Change is the only constant. This rock would like a word.","Be kind. Everybody you meet is slowly turning into sediment.","Home is where you are put down.","The grass is always greener where nobody has left a rock.","A quitter never wins, and a winner never quits, and a rock was not entered.","Let today be the day you do not blink first.","Count your blessings. If you get past three, you are ahead of most pebbles.","Kindness is free. The rock was 3.95.","Actions speak louder than words. Silence has them both beaten.","Surround yourself with people who lift you up. Remind them to use their knees.","Your past does not define you. Your minerals do.","Do not wait for the storm to pass. Do not dance in it either. Just get wet.","You only live once. A rock does not even do that, and it has no regrets.","Tomorrow is a blank page. Today is a rock. Paperweight, if you need one.","Find your inner peace. If you hit something hard, that is it.","Always finish what you","Chase your dreams. They will tire before you do, if you do not run.","Be somebody's rock. Bring your own straw.","You can do hard things. You can be a hard thing. Hard things are respected.","Be patient with yourself. You are only a few thousand weeks old.","If the shoe fits, there may be a pebble in it. Say hello.","Look closely at the little things. Some of them are looking back. Not this one.","Mistakes are proof that you tried. This rock has made none.","Every cloud has a silver lining. The rock has checked the underside of several.","It is what you do when nobody is watching that counts. The rock has nothing to hide.","Keep going. Or do not. The rock will be here for either.","Comfort zones are where nothing ever grows. It is lovely in here.","Rest is not laziness. Look how solid it makes you.","You are one in a million. So is each piece of gravel, if you count properly.","Do not carry the world on your shoulders. It is mostly rock and it is fine.","Reinvent yourself. Start with sand and work up.","Lead by example. The example is: still here.","Expect nothing and you will never be disappointed. Expect a rock and you will be delighted.","Not all who wander are lost. All who sit still are easy to find.","Turn your wounds into wisdom and your chips into character.","Set boundaries. A row of rocks works well.","There is a time to act. The rock will let you know.","Never let anyone dull your sparkle. If you are basalt, never mind.","Measure twice, cut once, leave the rock out of it.","Whatever you are doing today, somebody once did it while holding a rock.","Slow and steady wins the race. Stationary was not eligible and does not mind.","Be present. It is easier than being past or future, and you are already dressed.","The secret of getting ahead is getting started. The secret of being a rock is neither.","If you love something, set it free. If it stays exactly where it was, it is a rock.","Give it your all. Keep a small lump back for tomorrow.","Laugh, and the world laughs with you. Say nothing, and it wonders what you know.","You have come so far. Have a sit down."],DATES={"1-1":"New year, same rock. It has seen a few of these.","2-14":"Love is patient. Love is kind. Love is about the size of a potato.","2-29":"A free extra day. The rock has no plans for it either.","4-1":"Your rock has moved. Go and look. It has not.","10-31":"Tonight the rock is dressed as a different rock.","12-24":"Go to sleep. Nobody has ever caught the rock awake.","12-25":"Merry Christmas. The rock got you a rock.","12-26":"You have eaten enough. Lie down and be large.","12-31":"Another year gone. The rock did not feel a thing."};
+var DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var EVERY=20*60*1000,RETRY=2*60*1000;
+var cur=0,data={},timer=null,failed='';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function get(k){try{return window.localStorage.getItem(k);}catch(e){return null;}}
+function put(k,v){try{window.localStorage.setItem(k,v);}catch(e){}}
+function clamp(x,a,b){return Math.min(b,Math.max(a,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function hm(s){return +s.slice(11,13)+ +s.slice(14,16)/60;}
+function clock(h){var m=Math.round(h*60),q=m%60;return (Math.floor(m/60)%12||12)+':'+(q<10?'0':'')+q+(m%1440<720?' am':' pm');}
+
+/* Sizes: everything is in rem, and one rem is a fixed share of the screen, so any Kindle gets the same page. */
+var picH=0;
+function size(){
+  var d=document.documentElement,W=d.clientWidth||window.innerWidth||758,H=window.innerHeight||d.clientHeight||900;
+  var u=W>H?H/90:W/75.8;d.style.fontSize=u+'px';$('pic').style.height='38rem';
+  var rows=$('days').rows,j;for(j=0;j<rows.length;j++)rows[j].style.display='';
+  function gap(){return $('main').offsetHeight-$('pic').offsetHeight;}
+  /* The rock needs its room: later days give way until everything fits on one screen. */
+  for(j=rows.length-1;j>=3&&W<=H&&H-gap()<u*34.5;j--)rows[j].style.display='none';
+  var rest=gap(),h=clamp(H-rest,u*30,W*558/1072);
+  if(W>H)h=u*38;picH=h;$('pic').style.height=Math.floor(h)+'px';$('im').style.bottom=-Math.round(Math.max(0,W*558/1072-h)*.45)+'px';
+}
+
+/* Weather sums, the same as the phone app's src/weather.js. */
+function sun(d,i){i=clamp(Math.floor(i),0,d.daily.time.length-1);return [hm(d.daily.sunrise[i]),hm(d.daily.sunset[i])];}
+function isDay(d,x){var s=sun(d,x/24),h=x%24;return h>=s[0]-.3&&h<s[1];}
+function isRain(c){return (c>=51&&c<=67)||(c>=80&&c<=82)||c>=95;}
+function isSnow(c){return (c>=71&&c<=77)||c==85||c==86;}
+function icon(c,day){return c<=1?(day?'sun':'moon'):c==2?(day?'part':'npart'):c==3?'cloud':c<50?'fog':isSnow(c)?'snow':c>=95?'storm':'rain';}
+var WORDS={2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Icy drizzle',57:'Icy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Icy rain',67:'Icy rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Snow showers',95:'Thunderstorm',96:'Storm with hail',99:'Storm with hail'};
+function words(c,day){return c===0?(day?'Sunny':'Clear'):c==1?(day?'Mostly sunny':'Mostly clear'):WORDS[c]||'Weather';}
+function dayCode(d,n){
+  var H=d.hourly,D=d.daily,s=sun(d,n),wet=0,worst=0,storm=0,lit=0,fog=0,cl=0,h,c,i;
+  for(h=0;h<24;h++){i=n*24+h;c=H.weather_code[i];if(c==null)continue;
+    if(c>=51){wet++;worst=Math.max(worst,c);if(c>=95)storm=1;}
+    if(h>=s[0]&&h<=s[1]){lit++;if(c==45||c==48)fog++;cl+=H.cloud_cover[i]||0;}}
+  if(storm)return worst;
+  if(wet&&((D.precipitation_sum[n]||0)>=1||wet>=3||D.precipitation_probability_max[n]>=50))return worst;
+  if(!lit)return D.weather_code[n];
+  if(fog>lit/2)return 45;cl/=lit;return cl<15?0:cl<35?1:cl<75?2:3;
+}
+function now(o){ /* hours since midnight at the rock's place. The Kindle's own time zone is not to be trusted, so start from the time the weather service gave. */
+  var past=(new Date().getTime()-o.at)/36e5;if(!(past>=0&&past<72))past=0;return hm(o.d.current.time)+past;
+}
+function state(o){
+  var d=o.d,H=d.hourly,x=clamp(now(o),0,H.time.length-2),i=Math.floor(x),f=x-i,n=f<.5?i:i+1,k,s={x:x,i:i};
+  function v(a){return lerp(H[a][i]||0,H[a][i+1]==null?H[a][i]||0:H[a][i+1],f);}
+  s.t=v('temperature_2m');s.app=v('apparent_temperature');s.wind=v('wind_speed_10m');s.gust=v('wind_gusts_10m');s.code=H.weather_code[n]||0;s.day=isDay(d,x);s.cloud=v('cloud_cover');
+  var sum6=0,sum24=0;for(k=0;k<24;k++)if(i-k>=0){var p=H.precipitation[i-k]||0;sum24+=p;if(k<6)sum6+=p;}
+  s.flood=s.t<1||isSnow(s.code)?0:Math.max(clamp((sum24-50)/80,0,1),clamp((sum6-30)/50,0,1));
+  s.gale=clamp((s.gust-55)/40,0,1);
+  var peak=-99,day0=Math.floor(x/24)*24;for(k=day0;k<day0+24;k++)if(H.temperature_2m[k]!=null)peak=Math.max(peak,H.temperature_2m[k]);
+  s.heat=clamp((Math.max(s.t,Math.min(s.t+3,peak))-30)/10,0,1);s.hail=s.code>=96;s.storm=s.code>=95;
+  var lying=0;for(k=Math.max(0,i-12);k<=i;k++)lying+=H.snowfall[k]||0;s.snow=s.t<=6&&(lying>.4||isSnow(s.code));
+  return s;
+}
+function outlook(s){var w=words(s.code,s.day);return s.flood>.35?'Flooding rain':s.storm?w:s.gale>.35?(isSnow(s.code)?'Blizzard':'Wild wind'):s.heat>.8?'Extreme heat':s.heat>.45?'Very hot':w;}
+function mood(n,s){var r=icon(s.code,s.day);
+  return s.flood>.2?n+' is standing in water. '+n+' cannot swim, but it can wait.':s.hail?n+' is being hit by ice, and has said nothing.':s.gale>.35?n+' has not blown away.':r=='rain'?n+' is wet, and has not mentioned it.':r=='storm'?n+' is outside. '+n+' is fine.':r=='snow'?n+' is under there somewhere.':r=='fog'?n+' is probably still there.':s.t>33?n+' is very warm. Do not sit on '+n+'.':s.gust>60?n+' has not blown away.':!s.day?n+' is awake, or asleep. Hard to say.':s.t>24?n+' is warm, probably.':s.t<8?n+' is cold, as usual.':n+' has no plans today.';}
+function picture(s){var r=icon(s.code,s.day),k=s.snow?'snow':r=='rain'||r=='storm'?'rain':r=='fog'?(s.day?'fog':'cloud'):r=='cloud'||s.cloud>85?'cloud':'clear';return (s.day?'':'n')+k;}
+function thought(ds){var p=ds.split('-'),k=(+p[1])+'-'+(+p[2]),n=Math.round(Date.UTC(+p[0],p[1]-1,+p[2])/864e5)-20815,L=THOUGHTS.length;return DATES[k]||THOUGHTS[((n%L)+L)%L];}
+
+function town(i){var t=get('town:'+ROCKS[i].id),p;if(t){p=t.split('|');if(p.length==3)return {n:p[0],lat:+p[1],lon:+p[2]};}return ROCKS[i].town;}
+function img(k,w){return '<img src="i/'+k+'.png" alt="">';}
+function tabs(){var h='',i,o,t;for(i=0;i<ROCKS.length;i++){t=town(i);o=data[i];h+='<td class="'+(i==cur?'on':'')+'" onclick="pick('+i+')"><b>'+esc(ROCKS[i].name)+'</b><span>'+esc(t.n)+(o?' '+Math.round(state(o).t)+'&deg;':'')+'</span></td>';}$('tr').innerHTML=h;}
+function setPic(k){var src='img/'+ROCKS[cur].id+'_'+k+'.png',e=$('im');if(e.getAttribute('src')!=src)e.src=src;}
+function draw(){
+  tabs();var o=data[cur],r=ROCKS[cur],e=$('mv');e.innerHTML='Move '+esc(r.name);
+  if(!o){setPic('clear');$('out').innerHTML=esc(r.name);$('mood').innerHTML=failed?'No connection. '+esc(r.name)+' will keep trying.':'Fetching the weather. '+esc(r.name)+' is waiting.';$('tmp').innerHTML='';$('hrs').innerHTML=$('days').innerHTML=$('tq').innerHTML=$('upd').innerHTML='';$('wrn').style.display='none';size();return;}
+  var d=o.d,H=d.hourly,D=d.daily,s=state(o),h='',a='',b='',c='',k,x,di=clamp(Math.floor(s.x/24),0,D.time.length-1);
+  setPic(picture(s));$('out').innerHTML=outlook(s);$('mood').innerHTML=esc(mood(r.name,s));$('tmp').innerHTML=Math.round(s.t)+'&deg;';
+  $('wrn').style.display=s.flood>.2||s.gale>.35||s.storm||s.heat>.75?'block':'none';
+  for(k=0;k<7;k++){x=s.i+k*(k?1:0);if(x>=H.time.length)break;var hr=x%24,p=H.precipitation_probability[x];
+    h+='<td>'+(k?(hr%12||12)+(hr<12?'am':'pm'):'Now')+img(icon(k?H.weather_code[x]:s.code,k?isDay(d,x):s.day))+'<b>'+Math.round(k?H.temperature_2m[x]:s.t)+'&deg;</b>'+(p>=10?p+'%':'&nbsp;')+'</td>';}
+  $('hrs').innerHTML='<tr>'+h+'</tr>';$('tq').innerHTML=esc(thought(D.time[di]));
+  var lo=99,hi=-99,end=Math.min(di+6,D.time.length);for(k=di;k<end;k++){lo=Math.min(lo,D.temperature_2m_min[k]);hi=Math.max(hi,D.temperature_2m_max[k]);}
+  for(k=di;k<end;k++){var mn=D.temperature_2m_min[k],mx=D.temperature_2m_max[k],q=hi-lo||1,pp=D.precipitation_probability_max[k],p2=D.time[k].split('-');
+    a+='<tr><td class="n">'+(k==di?'Today':DAY[new Date(Date.UTC(+p2[0],p2[1]-1,+p2[2])).getUTCDay()])+'</td><td class="i">'+img(icon(dayCode(d,k),true))+'</td><td class="r">'+(pp>=10?pp+'%':'')+'</td><td class="lo">'+Math.round(mn)+'&deg;</td><td><div class="bar"><i style="left:'+((mn-lo)/q*100).toFixed(1)+'%;right:'+((hi-mx)/q*100).toFixed(1)+'%"></i></div></td><td class="hi">'+Math.round(mx)+'&deg;</td></tr>';}
+  $('days').innerHTML=a;
+  $('upd').innerHTML=(o.old||failed?'<b>No connection.</b> Last heard ':'Updated ')+clock(hm(d.current.time))+'. Weather: Open-Meteo.com (CC BY 4.0)';size();
+}
+var HV='temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m',DV='weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,precipitation_sum';
+function ask(i,proto,done){
+  var t=town(i),x=new XMLHttpRequest(),over=false,to=setTimeout(function(){fin(false,'timeout');},25000);
+  function fin(ok,why){if(over)return;over=true;clearTimeout(to);if(!ok)try{x.abort();}catch(e){}done(ok,why);}
+  x.onreadystatechange=function(){if(x.readyState!=4||over)return;var d=null;if(x.status==200)try{d=JSON.parse(x.responseText);}catch(e){}
+    if(d&&d.hourly&&d.current&&t.n==town(i).n){data[i]={at:new Date().getTime(),d:d};put('wx:'+ROCKS[i].id,JSON.stringify({n:t.n,at:data[i].at,d:d}));fin(true);}else fin(false,proto+' status '+x.status);};
+  try{x.open('GET',proto+'//api.open-meteo.com/v1/forecast?latitude='+t.lat+'&longitude='+t.lon+'&current=temperature_2m&hourly='+HV+'&daily='+DV+'&timezone=auto&forecast_days=7&_='+new Date().getTime(),true);x.send();}catch(e){fin(false,proto+' '+e.message);}
+}
+/* The weather service answers with and without encryption, so a Kindle too old for one can use the other. */
+function load(i,done){var a=location.protocol=='http:'?['http:','https:']:['https:','http:'];ask(i,a[0],function(ok,w){if(ok)return done(true);ask(i,a[1],function(ok2,w2){done(ok2,w+'; '+w2);});});}
+function refresh(){
+  if(timer)clearTimeout(timer);var i=0,bad='';
+  function next(){if(i>=ROCKS.length){failed=bad;draw();timer=setTimeout(refresh,bad?RETRY:EVERY);return;}
+    var n=(cur+i)%ROCKS.length;load(n,function(ok,w){if(!ok&&!bad)bad=w||'?';failed=bad;if(n==cur)draw();i++;if(!ok)i=ROCKS.length;next();});}
+  next();
+}
+function pick(i){cur=i;put('cur',i);draw();window.scrollTo(0,0);}
+/* Moving a rock: choose a state, then a town. No scrolling or typing. */
+var ST=['NSW','VIC','QLD','WA','SA','TAS','NT','ACT'];
+function grid(L,fn,cols){var h='<table>',i,j;for(i=0;i<L.length;i+=cols){h+='<tr>';for(j=i;j<i+cols;j++)h+=j<L.length?'<td onclick="'+fn+'('+L[j][1]+')">'+esc(L[j][0])+'</td>':'<td class="no"></td>';h+='</tr>';}return h+'</table>';}
+function show(h){$('main').style.display='none';var p=$('pick');p.innerHTML=h;p.style.display='block';window.scrollTo(0,0);}
+function back(){$('pick').style.display='none';$('main').style.display='block';draw();return false;}
+function move(){var L=[],i;for(i=0;i<ST.length;i++)L.push([ST[i],i]);show('<h1>Where does '+esc(ROCKS[cur].name)+' live now?</h1>'+grid(L,'inState',2)+'<p><a href="#" onclick="return back()">Leave '+esc(ROCKS[cur].name)+' where it is</a></p><p>Screen '+window.innerWidth+' x '+window.innerHeight+', '+esc(location.protocol.replace(':',''))+(failed?', '+esc(failed):'')+'<br>'+esc(navigator.userAgent)+'</p>');return false;}
+function inState(s){var L=[],i;for(i=0;i<TOWNS.length;i++)if(TOWNS[i][1]==ST[s])L.push([TOWNS[i][0],i]);show('<h1>'+ST[s]+'</h1>'+grid(L,'moveTo',L.length>24?4:3)+'<p><a href="#" onclick="return move()">Another state</a></p>');}
+function moveTo(k){var t=TOWNS[k];put('town:'+ROCKS[cur].id,t[0]+'|'+t[2]+'|'+t[3]);ROCKS[cur].town={n:t[0],lat:t[2],lon:t[3]};delete data[cur];back();refresh();}
+(function(){
+  var i,c,q=+get('cur');if(q>0&&q<ROCKS.length)cur=q;
+  for(i=0;i<ROCKS.length;i++)try{c=JSON.parse(get('wx:'+ROCKS[i].id));if(c&&c.n==town(i).n&&new Date().getTime()-c.at<72*36e5)data[i]={at:c.at,d:c.d,old:true};}catch(e){}
+  $('mv').onclick=move;window.onresize=function(){if($('main').style.display!='none')size();};window.onload=function(){draw();setTimeout(size,800);};draw();refresh();
+  setInterval(function(){if($('main').style.display!='none'&&data[cur])draw();},10*60*1000);
+})();
+</script></body></html>
